@@ -1,0 +1,23 @@
+# Data are not committed (see the assignment rules); keep only the READMEs.
+**/data/*
+!**/data/README.md
+
+# Large model checkpoints / artefacts
+*.pt
+*.pth
+*.pkl
+*.h5
+*.joblib
+*.onnx
+
+# Python / notebooks
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# OS
+.DS_Store
+Thumbs.db
