@@ -1,0 +1,207 @@
+\documentclass[a4paper,conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,url,microtype}
+\setlength{\tabcolsep}{3.2pt}
+\setlength{\textfloatsep}{5pt plus 1pt minus 1pt}
+\setlength{\floatsep}{4pt plus 1pt minus 1pt}
+\setlength{\intextsep}{4pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{0pt}
+\begin{document}
+\title{Task B3: Predicting Star Ratings of E-Commerce Clothing Reviews}
+\author{\IEEEauthorblockN{Himayat Hussain}\IEEEauthorblockA{Roll No. 70177926 \textperiodcentered{} Section C\\
+AI-101 Introduction to Artificial Intelligence\\The University of Lahore\\Instructor: Dr. Muhammad Awais\\
+\url{https://github.com/HimayatHussain/AI101-ML-Assignment-70177926}}}
+\maketitle
+
+\section{Introduction}
+Online fashion stores receive thousands of free-text reviews every day. Turning a
+review into a star rating lets a retailer sort feedback, detect unhappy customers and
+prioritise returns without reading every sentence. The task is hard because ratings are
+ordinal, heavily skewed towards five stars, and the same words can express different
+satisfaction. We combine TF-IDF review text with age, feedback count and product
+categories, compare three linear/non-linear models under class weighting, and ablate
+text against structured features. The best model, a class-weighted logistic regression,
+reaches a test macro-$F_1$ of 0.474. Collapsing the five stars into negative/neutral/
+positive raises macro-$F_1$ to 0.628, which is the more useful framing for a business.
+
+\section{Problem Statement}
+Each input $x$ is a review: a title and body, the reviewer's age, a positive-feedback
+count, and three product categories. The output is $y\in\{1,\dots,5\}$ stars. This is
+5-class (ordinal) classification; success is measured by \emph{macro}-$F_1$ because the
+five classes are imbalanced, with accuracy, weighted-$F_1$ and ordinal MAE
+($\frac{1}{n}\sum|\hat y-y|$) as secondary metrics. The constraint is label leakage:
+\texttt{Recommended IND} is filled at the same moment as the rating, so it is excluded.
+A classifier must work from what is available \emph{before} the rating is known.
+
+\section{Dataset Used}
+The Women's E-Commerce Clothing Reviews dataset from Kaggle [1]: 23,486 reviews and 10
+columns (clothing ID, age, title, review text, rating, recommended flag, positive
+feedback, division, department, class). We drop the two identifiers and the 845 rows
+whose review text is empty, leaving 22641 reviews. Title and body are merged into one
+text field; review length and $\log(1+\text{feedback})$ are added. The target is the
+1--5 star rating. Licence: public Kaggle dataset for research use.
+
+\section{Dataset Statistics}
+\begin{table}[t]
+\centering\footnotesize
+\caption{Dataset statistics after cleaning.}
+\label{tab:b3stats}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Property & Value\\
+\midrule
+Raw / clean reviews & 23,486 / 22641\\
+Removed (empty text) & 845\\
+Features & 3 numeric, 3 categorical, 1 text\\
+Rating counts (1--5) & 821 / 1549 / 2823 / 4908 / 12540\\
+Missing values (text) & 0\% after cleaning\\
+Train / val / test (70/15/15) & 15848 / 3396 / 3397\\
+TF-IDF vocabulary cap & 20,000\\
+Random seed & 42\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../../figures/figR1_eda.png}
+\caption{(a) Ratings are dominated by five stars. (b) Review length rises with the
+rating, so length is a weak but real signal.}
+\label{fig:b3eda}
+\end{figure}
+
+Table~\ref{tab:b3stats} and Figure~\ref{fig:b3eda} show the central difficulty: 55.4\% of
+reviews are five stars while only 3.6\% are one star. A model that always predicts five
+stars already scores 55.4\% accuracy but has a macro-$F_1$ near 0.18.
+
+\section{Methodology}
+\subsection{Learning Setting}
+Supervised 5-class classification. Three models are compared: multinomial logistic
+regression (linear baseline), a linear SVM, and LightGBM (gradient-boosted trees). The
+text is converted with word uni/bigrams (TF-IDF, 20k features, \texttt{min\_df}=3,
+sublinear TF); numeric columns are median-imputed and scaled; categorical columns are
+one-hot encoded. A \texttt{ColumnTransformer} keeps every transformation inside the
+pipeline.
+
+\subsection{Data Split Approach}
+Stratified 70/15/15 split with \texttt{random\_state}=42: 15848 train, 3396
+validation, 3397 test. Hyperparameters and class weights are chosen on the validation
+split; the test set is evaluated once. TF-IDF, imputers, scalers and encoders are fitted
+on the training split only. \texttt{Recommended IND} is excluded, as explained above.
+
+\subsection{Parameter Settings}
+\begin{table}[t]
+\centering\footnotesize
+\caption{Hyperparameters (selected on validation macro-$F_1$).}
+\label{tab:b3hyper}
+\begin{tabular}{@{}p{1.55cm}p{2.35cm}p{2.1cm}@{}}
+\toprule
+Model & Search space & Selected\\
+\midrule
+Logistic Reg. & $C\in\{0.3,1,3\}$, weight $\in$ \{none, balanced\} & $C=3$, balanced\\
+Linear SVM & $C\in\{0.3,1,3\}$, weight $\in$ \{none, balanced\} & $C=1$, balanced\\
+LightGBM & 300 trees, 31 leaves, lr 0.05, subsample 0.8 & balanced\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Analysis}
+\begin{table}[t]
+\centering\footnotesize
+\caption{Test-set results (best macro-$F_1$ in bold).}
+\label{tab:b3res}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model & Acc. & Macro-$F_1$ & Wtd-$F_1$ & Ord. MAE\\
+\midrule
+Logistic Regression (bal.) & 0.6256 & 0.474 & 0.632 & 0.453 \\
+LightGBM (bal.) & 0.6085 & 0.455 & 0.614 & 0.486 \\
+Linear SVM (bal.) & 0.6223 & 0.437 & 0.615 & 0.480 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\columnwidth]{../../figures/figR2_confusion.png}
+\caption{Test confusion matrix of the best model (logistic regression, balanced).}
+\label{fig:b3cm}
+\end{figure}
+
+Table~\ref{tab:b3res} compares the models. Logistic regression is best on macro-$F_1$
+(0.474) and ordinal MAE (0.453); LightGBM is close but slightly behind on both.
+Per-class recall is very uneven: 0.358, 0.315, 0.448, 0.461 and 0.786 for stars 1--5.
+The model recognises satisfied customers well (recall 0.786 at five stars) but misses
+most one- and two-star reviews.
+
+\textbf{Which ratings are confused?} Figure~\ref{fig:b3cm} shows that almost all errors
+are between adjacent ratings: 5$\to$4 (332 cases), 4$\to$5 (256) and 3$\to$4
+(106). This is partly a modelling limit but mostly label ambiguity: a customer who
+writes ``love this dress'' but gives four stars is indistinguishable from a five-star
+review. Non-adjacent errors are rare.
+
+\textbf{Does structure add anything?} Table~\ref{tab:b3abl} answers the mandatory
+ablation. Structured features alone are weak (macro-$F_1$ 0.203): age and product
+category say little about satisfaction. Text alone reaches 0.460; adding structure gives
+0.474, i.e.\ +0.014 macro-$F_1$ and +0.008 accuracy. Text carries the signal;
+metadata is a small tie-breaker.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Ablation: the same best model on different feature blocks.}
+\label{tab:b3abl}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Features & Acc. & Macro-$F_1$ & Ord. MAE\\
+\midrule
+Structured only & 0.2808 & 0.203 & 1.473 \\
+Text only & 0.6179 & 0.460 & 0.466 \\
+Combined & 0.6256 & 0.474 & 0.453 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Class weighting.} On validation, balancing raises logistic-regression macro-$F_1$
+from 0.431 to 0.449 but lowers accuracy from 0.646 to 0.611; LightGBM gains more
+(0.413$\to$0.446). The cost is a few correct five-star predictions traded for better
+minority-class recall, which is the right trade for macro-$F_1$.
+
+\textbf{Is the 3-class framing better?} Yes for triage. Mapping 1--2 to negative, 3 to
+neutral and 4--5 to positive gives accuracy 0.815 and macro-$F_1$ 0.628, far above the
+5-class 0.474. A business that mainly needs ``is this customer unhappy?'' should use the
+3-class model; exact-star prediction is intrinsically noisy.
+
+\textbf{Error examples.} (i) True 4, predicted 5: ``I'm over 50 and over 150 lbs and love
+this dress! The large is perfect for me\ldots'' --- enthusiasm but a four-star label.
+(ii) True 2, predicted 4: ``Too sheer. If you are over 25, this top probably is not for
+you\ldots'' --- the model misses the negative ``too sheer'' cue. (iii) True 4, predicted
+5: ``Classic and elegant\ldots'' --- again a positive review with a four-star label.
+These illustrate annotation noise rather than pure model failure.
+
+\textbf{Limitations.} The split is random, not temporal, so the same product can appear
+in train and test; a product-level split would be stricter. Only English text is used,
+and the five-star skew limits minority-class recall.
+
+\section{Conclusion}
+TF-IDF text with a class-weighted linear model is a strong, cheap baseline for review
+ratings (macro-$F_1$ 0.474). Structure adds little beyond text, adjacent stars dominate
+the errors, and a 3-class negative/neutral/positive framing is markedly more reliable
+(0.628). Future work should use product-level splits and ordinal regression.
+
+\section*{AI Use Disclosure}
+I used an AI coding assistant (DeepSeek V4.1 Flash in the OpenCode harness) to write and
+debug the notebook, suggest hyperparameters and draft this report. I verified the content
+by re-running the notebook and checking every number against \texttt{results/metrics.json}.
+All experiments and analysis were produced and checked by me; I take full responsibility
+for this work.
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{kaggle} NICAPOTATO, ``Women's E-Commerce Clothing Reviews,'' Kaggle, 2018.
+\url{https://www.kaggle.com/datasets/nicapotato/womens-ecommerce-clothing-reviews}
+\bibitem{sk} F.~Pedregosa \emph{et al.}, ``Scikit-learn: Machine learning in Python,''
+\emph{JMLR}, vol.~12, pp.~2825--2830, 2011.
+\bibitem{lgbm} G.~Ke \emph{et al.}, ``LightGBM: A highly efficient gradient boosting
+decision tree,'' \emph{NeurIPS}, 2017.
+\end{thebibliography}
+\end{document}
