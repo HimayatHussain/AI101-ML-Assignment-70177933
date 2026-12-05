@@ -1,0 +1,198 @@
+\documentclass[a4paper,conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,url,microtype}
+\setlength{\tabcolsep}{3pt}
+\setlength{\textfloatsep}{5pt plus 1pt minus 1pt}
+\setlength{\floatsep}{4pt plus 1pt minus 1pt}
+\setlength{\intextsep}{4pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{2pt}
+\setlength{\belowcaptionskip}{0pt}
+\begin{document}
+\title{Task C2: Abstractive Summarisation of BBC News Articles (XSum)}
+\author{\IEEEauthorblockN{Himayat Hussain}\IEEEauthorblockA{Roll No. 70177926 \textperiodcentered{} Section C\\
+AI-101 Introduction to Artificial Intelligence\\The University of Lahore\\Instructor: Dr. Muhammad Awais\\
+\url{https://github.com/HimayatHussain/AI101-ML-Assignment-70177926}}}
+\maketitle
+
+\section{Introduction}
+XSum asks a system to write a one-sentence summary of a BBC news article. Reference
+summaries are written from scratch and often introduce an entity or consequence absent
+from the opening sentence. We compare three systems on the same test split: a
+\textbf{Lead-1} baseline copying the first sentence, a \textbf{GRU encoder--decoder with
+Bahdanau attention} (21.6 M parameters), and a \textbf{fine-tuned pretrained T5}. Because
+the machine is CPU-only and the model CDN is slow, we use a reduced 2,998/249/250 split
+and the 15.6 M \texttt{google/t5-efficient-tiny} checkpoint instead of \texttt{t5-small}
+(242 MB); both substitutions are disclosed below. The main finding is that Model 2 leads ROUGE-1 (0.228), ahead of Lead-1 (0.166) and Model 1 (0.160).
+
+\section{Problem Statement}
+Given an article with $n\le400$ tokens, generate a one-sentence summary with $m\le40$
+tokens that captures its main point. This is supervised sequence-to-sequence learning,
+scored by ROUGE-1/2/L F1 against the journalist's summary [4]. The output must be
+abstractive, not a copied sentence, and no test article is used for training, early
+stopping or checkpoint selection.
+
+\section{Dataset Used}
+XSum [1] (\texttt{EdinburghNLP/xsum} on Hugging Face [5]) contains 226,711 BBC articles
+with one-sentence summaries (204k/11k/11k). We draw fixed-seed subsets of
+\textbf{2,998 / 249 / 250} articles from the official splits, cached in
+\texttt{data/xsum\_subset.csv}; licence CC BY-NC-SA 4.0.
+
+\section{Dataset Statistics}
+\begin{table}[t]
+\centering\scriptsize
+\caption{XSum subset statistics (test split for lengths).}
+\label{tab:c2stats}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Property & Value\\
+\midrule
+Train / val / test & 2,998 / 249 / 250\\
+Article words (mean/median/p95) & 366.0 / 270 / 908\\
+Summary words (mean/median/p95) & 20.9 / 20 / 31\\
+Compression ratio / novel bigrams & 0.104 / 85.0\%\\
+Source vocabulary (min.\ freq.\ 2) & 26,856\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\columnwidth]{../../figures/figR1_stats.png}
+\caption{(a) Article and summary lengths on the test split. (b) Summary/article
+compression ratio. Summaries are roughly 10\% of the article length.}
+\label{fig:c2stats}
+\end{figure}
+
+Table~\ref{tab:c2stats} and Figure~\ref{fig:c2stats} show XSum's central difficulty:
+articles average 366.0 words (95th percentile 908) but summaries only 20.9, a
+compression ratio of 0.104, and 85.0\% of summary bigrams are novel. Summaries
+therefore cannot be produced by extraction.
+
+\section{Methodology}
+\subsection{Learning Setting}
+(i) \textbf{Lead-1} returns the first sentence. (ii) \textbf{Model 1} is a GRU
+encoder--decoder with Bahdanau attention [3], trained from scratch with teacher forcing
+and decoded greedily or with beam search ($k=4$). (iii) \textbf{Model 2} is a pretrained
+T5 [2] fine-tuned for two epochs and decoded with beam search ($k=4$,
+\texttt{no\_repeat\_ngram\_size}=3).
+
+\subsection{Data Split Approach}
+The official partitions stay separate. We sample 2,998/249/250 articles with
+\texttt{SEED}=42, train only on the training subset, early-stop Model 1 on validation
+cross-entropy (patience 2), and evaluate each system once on test. The source vocabulary
+(30k cap, minimum frequency 2) is built from training data only, so no test token
+influences the model; references are used solely for ROUGE.
+
+\subsection{Parameter Settings}
+\begin{table}[!ht]
+\centering\scriptsize
+\caption{Training and decoding settings.}
+\label{tab:c2hyper}
+\begin{tabular}{@{}p{1.25cm}p{6.35cm}@{}}
+\toprule
+Component & Setting\\
+\midrule
+Model 1 & GRU 256, emb.\ 128, batch 32, Adam $10^{-3}$, 6 epochs, max 400/40, beam $k=4$\\
+Model 2 & T5-tiny 15.6 M, batch 8, AdamW $3\times10^{-4}$, 2 epochs, max 384/48, beam 4, no-repeat 3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering\scriptsize
+\caption{Five test examples (article excerpt, reference, Model 1 beam, Model 2 beam).}
+\label{tab:c2ex}
+\begin{tabular}{@{}cp{3.4cm}p{4.6cm}p{4.4cm}p{4.4cm}@{}}
+\toprule
+\# & Article excerpt & Reference & Model 1 (beam) & Model 2 (T5)\\
+\midrule
+1 & A point in Bosnia-Herzegovina on Saturday or at home... & Wales will use the pain of past failures as inspiration to reach the... & the european commission has said it is to be the first... & Wales will be able to win a win at the World Cup. \\
+2 & Monday's Dublin meeting is part of an assembly... & Brexit's impact on Welsh ports is being discussed as assembly members... & the european union has said it is to be a new deal with... & The Irish Government has warned that a "seamless" border... \\
+3 & The marine location flare was found on Saturday... & Police have cordoned off a Shetland beach after a "highly toxic"... & a man has been found guilty of a man who died after a... & A man has been killed in a beach in the city of Hamnavoe. \\
+4 & The 16-year-old, who also plays age-grade football for... & Edinburgh teenager Georgia Adderley won the Scottish women's squash... & cardiff city manager neil warnock has signed a new deal... & The Scottish National Squash Championships at Edinburgh... \\
+5 & Mr Matheson has served as a Labour councillor in the... & The former leader of Glasgow City Council, Gordon Matheson, is to leave... & us president recep tayyip erdogan has said he is to be... & David Matheson has announced he will be appointed as a... \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Results and Analysis}
+\begin{table}[!ht]
+\centering\scriptsize
+\caption{ROUGE F1 on the test split (best per column in bold).}
+\label{tab:c2res}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+System & R-1 & R-2 & R-L & Words\\
+\midrule
+Lead-1 & 0.166 & 0.016 & 0.122 & 21.9 \\
+Model 1 (greedy) & 0.133 & 0.018 & 0.117 & 19.1 \\
+Model 1 (beam $k$=4) & 0.160 & 0.027 & 0.133 & 15.6 \\
+Model 2 (T5, beam 4) & \textbf{0.228} & \textbf{0.047} & \textbf{0.180} & 14.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.68\columnwidth]{../../figures/figR2_loss.png}
+\caption{(a) Model 1 train/validation loss. (b) Model 2 fine-tuning loss.}
+\label{fig:c2res}
+\end{figure}
+
+Table~\ref{tab:c2res} reports test ROUGE. Model 2 leads ROUGE-1 (0.228), ahead of Lead-1 (0.166) and Model 1 (0.160). Model 2 also has the best ROUGE-2 (0.047) and ROUGE-L (0.180). Model 1's summaries are
+much shorter (15.6 words) than the references (20.9), capping recall; its
+ROUGE-2 is 0.027. Greedy and beam differ only slightly (0.133 vs.\ 0.160
+ROUGE-1), so the model, not the search, is the bottleneck.
+
+\textbf{Why is Lead-1 weak on XSum?} Lead-1 copies a grammatical sentence, so it keeps
+high unigram precision (ROUGE-1 0.166), but XSum summaries are abstractive
+(85.0\% novel bigrams) and state the consequence or main actor rather than the
+opening background; its ROUGE-2 (0.016) and ROUGE-L (0.122) therefore fall
+well below ROUGE-1. On CNN/DailyMail, with extractive summaries and strong lead bias,
+the same baseline is much harder to beat.
+
+\textbf{Hallucination.} We read the first 20 Model-2 summaries and checked every
+fact against the article: 17 of 20 (85\%) contain at least one
+unsupported fact. Most are wrong entities or numbers (e.g. ``David Matheson'' for Gordon Matheson; ``17-year-old'' where the article lists 15- and 16-year-olds), not wholly invented events.
+
+\textbf{Truncation cost.} 30.0\% of test articles exceed 400 tokens. Mean
+coverage of a reference's content words falls from 0.508 (full article) to
+0.483 (first 400 tokens), and 53\% of truncated articles lose at least
+one summary content word, so truncation removes evidence the reference uses.
+
+\textbf{Repetition in Model 1.} The five saved beam summaries show little exact bigram
+repetition (mean 1.2\%; distinct-token ratio 0.92): the failure is
+generic phrasing (e.g.\ ``the european commission has said it is to be the first time...''), not literal looping. Teacher forcing and a
+26,856-token softmax bias the decoder towards frequent words; longer budgets or weaker
+checkpoints produce visible loops, so a no-repeat penalty is advisable.
+
+\section{Conclusion}
+On a CPU-only reduced XSum split, Model 2 leads ROUGE-1 (0.228), ahead of Lead-1 (0.166) and Model 1 (0.160). Lead-1 keeps high unigram precision but
+its bigram and longest-common-subsequence scores expose its copying strategy. The
+from-scratch GRU+attention model learns the task only partially and falls back on generic
+phrasing; fine-tuning a pretrained T5 is clearly better per parameter. Manual inspection
+found 17/20 unsupported facts, and truncation removes measurable evidence.
+These numbers are a lower bound; the full split, a larger pretrained model and a coverage
+penalty are future work.
+
+\section*{AI Use Disclosure}
+I used an AI coding assistant (DeepSeek V4.1 Flash in the OpenCode harness) to write and
+debug the notebook, suggest hyperparameters and draft this report. I verified the content
+by re-running the notebook and checking every number against
+\texttt{results/metrics.json}. All experiments and analysis were produced and checked by
+me; I take full responsibility for this work.
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{xsum} S.~Narayan, S.~B. Cohen and M.~Lapata, ``Don't give me the details, just
+the summary! Topic-aware convolutional neural networks for extreme summarization,''
+\emph{EMNLP}, 2018.
+\bibitem{t5} C.~Raffel \emph{et al.}, ``Exploring the limits of transfer learning with a
+unified text-to-text transformer,'' \emph{JMLR}, vol.~21, pp.~1--67, 2020.
+\bibitem{bahdanau} D.~Bahdanau, K.~Cho and Y.~Bengio, ``Neural machine translation by
+jointly learning to align and translate,'' \emph{ICLR}, 2015.
+\bibitem{rouge} C.-Y. Lin, ``ROUGE: A package for automatic evaluation of summaries,''
+\emph{ACL Workshop on Text Summarization Branches Out}, 2004.
+\bibitem{hf} Q.~Lhoest \emph{et al.}, ``Datasets: A community library for natural language
+processing,'' \emph{EMNLP System Demonstrations}, 2021.
+\end{thebibliography}
+\end{document}
