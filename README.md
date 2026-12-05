@@ -1,8 +1,8 @@
-# AI101 ML Assignment — 70177926
+# AI101 ML Assignment — 70177933
 
 | Student | Roll No. / SAP ID | Section |
 |---------|-------------------|---------|
-| Himayat Hussain | 70177926 | C |
+| Himayat Hussain | 70177933 | C |
 
 **Course:** AI-101 Introduction to Artificial Intelligence — Fall 2026
 **Instructor:** Dr. Muhammad Awais, AI Architect, Department of Intelligent Systems, The University of Lahore
@@ -14,11 +14,11 @@ on Three Data Modalities* assignment.
 
 | Pool | Task | Topic | Notebook | Report |
 |------|------|-------|----------|--------|
-| A (numerical) | **A1** | Breast cancer diagnosis (binary classification) | [A1_notebook.ipynb](A1_Breast_Cancer/A1_notebook.ipynb) | [70177926_A1_Report.pdf](A1_Breast_Cancer/report/70177926_A1_Report.pdf) |
-| B (numerical + text) | **B3** | E-commerce clothing review star rating (5-class) | [B3_notebook.ipynb](B3_Clothing_Reviews/B3_notebook.ipynb) | [70177926_B3_Report.pdf](B3_Clothing_Reviews/report/70177926_B3_Report.pdf) |
-| C (sequence-to-sequence) | **C2** | XSum abstractive news summarisation | [C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | [70177926_C2_Report.pdf](C2_News_Summarisation/report/70177926_C2_Report.pdf) |
+| A (numerical) | **A1** | Breast cancer diagnosis (binary classification) | [A1_notebook.ipynb](A1_Breast_Cancer/A1_notebook.ipynb) | [70177933_A1_Report.pdf](A1_Breast_Cancer/report/70177933_A1_Report.pdf) |
+| B (numerical + text) | **B3** | E-commerce clothing review star rating (5-class) | [B3_notebook.ipynb](B3_Clothing_Reviews/B3_notebook.ipynb) | [70177933_B3_Report.pdf](B3_Clothing_Reviews/report/70177933_B3_Report.pdf) |
+| C (sequence-to-sequence) | **C2** | XSum abstractive news summarisation | [C2_notebook.ipynb](C2_News_Summarisation/C2_notebook.ipynb) | [70177933_C2_Report.pdf](C2_News_Summarisation/report/70177933_C2_Report.pdf) |
 
-**Repository:** <https://github.com/HimayatHussain/AI101-ML-Assignment-70177926>
+**Repository:** <https://github.com/HimayatHussain/AI101-ML-Assignment-70177933>
 
 ## Task summary
 

@@ -1,6 +1,6 @@
 # AI Use Disclosure
 
-**Student:** Himayat Hussain · **Roll No.:** 70177926 · **Section:** C
+**Student:** Himayat Hussain · **Roll No.:** 70177933 · **Section:** C
 **Course:** AI-101 Introduction to Artificial Intelligence
 
 I used an AI coding assistant (**DeepSeek V4.1 Flash, running in the OpenCode agentic
