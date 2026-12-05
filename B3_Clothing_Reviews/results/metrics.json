@@ -1,0 +1,235 @@
+{
+  "seed": 42,
+  "raw_rows": 23486,
+  "clean_rows": 22641,
+  "removed_empty_text": 845,
+  "rating_counts": {
+    "1": 821,
+    "2": 1549,
+    "3": 2823,
+    "4": 4908,
+    "5": 12540
+  },
+  "split": {
+    "train": 15848,
+    "val": 3396,
+    "test": 3397
+  },
+  "vocab_cap": 20000,
+  "best_C": {
+    "Logistic Regression": 3.0,
+    "Linear SVM": 1.0
+  },
+  "chosen_class_weight": {
+    "Logistic Regression": true,
+    "Linear SVM": true,
+    "LightGBM": true
+  },
+  "tuning": [
+    {
+      "model": "Logistic Regression",
+      "C": "[0.3, 1.0, 3.0]",
+      "val macro-F1": "[0.3048, 0.3935, 0.4305]",
+      "selected C": 3.0
+    },
+    {
+      "model": "Linear SVM",
+      "C": "[0.3, 1.0, 3.0]",
+      "val macro-F1": "[0.4143, 0.4174, 0.4132]",
+      "selected C": 1.0
+    }
+  ],
+  "class_weight": [
+    {
+      "model": "Logistic Regression",
+      "class_weight": "none",
+      "val macro-F1": 0.4305,
+      "val accuracy": 0.6458
+    },
+    {
+      "model": "Logistic Regression",
+      "class_weight": "balanced",
+      "val macro-F1": 0.449,
+      "val accuracy": 0.6113
+    },
+    {
+      "model": "Linear SVM",
+      "class_weight": "none",
+      "val macro-F1": 0.4174,
+      "val accuracy": 0.6296
+    },
+    {
+      "model": "Linear SVM",
+      "class_weight": "balanced",
+      "val macro-F1": 0.4255,
+      "val accuracy": 0.6196
+    },
+    {
+      "model": "LightGBM",
+      "class_weight": "none",
+      "val macro-F1": 0.4127,
+      "val accuracy": 0.6325
+    },
+    {
+      "model": "LightGBM",
+      "class_weight": "balanced",
+      "val macro-F1": 0.4461,
+      "val accuracy": 0.616
+    }
+  ],
+  "results": [
+    {
+      "model": "Logistic Regression (balanced)",
+      "accuracy": 0.625552,
+      "macro_f1": 0.473689,
+      "weighted_f1": 0.631682,
+      "ordinal_MAE": 0.453341
+    },
+    {
+      "model": "LightGBM (balanced)",
+      "accuracy": 0.608478,
+      "macro_f1": 0.454986,
+      "weighted_f1": 0.614082,
+      "ordinal_MAE": 0.486017
+    },
+    {
+      "model": "Linear SVM (balanced)",
+      "accuracy": 0.622314,
+      "macro_f1": 0.436522,
+      "weighted_f1": 0.614525,
+      "ordinal_MAE": 0.479541
+    }
+  ],
+  "best_model": "Logistic Regression",
+  "ablation": [
+    {
+      "features": "structured only",
+      "accuracy": 0.280836,
+      "macro_f1": 0.203146,
+      "weighted_f1": 0.321614,
+      "ordinal_MAE": 1.473359
+    },
+    {
+      "features": "text only",
+      "accuracy": 0.617898,
+      "macro_f1": 0.459647,
+      "weighted_f1": 0.624811,
+      "ordinal_MAE": 0.465999
+    },
+    {
+      "features": "combined",
+      "accuracy": 0.625552,
+      "macro_f1": 0.473689,
+      "weighted_f1": 0.631682,
+      "ordinal_MAE": 0.453341
+    }
+  ],
+  "three_class": {
+    "accuracy": 0.8145422431557257,
+    "macro_f1": 0.6283383988798387,
+    "weighted_f1": 0.8232714724344066,
+    "confusion": [
+      [
+        186,
+        146,
+        23
+      ],
+      [
+        110,
+        210,
+        104
+      ],
+      [
+        58,
+        189,
+        2371
+      ]
+    ]
+  },
+  "confusion_5": [
+    [
+      44,
+      45,
+      32,
+      0,
+      2
+    ],
+    [
+      24,
+      73,
+      105,
+      27,
+      3
+    ],
+    [
+      26,
+      71,
+      190,
+      106,
+      31
+    ],
+    [
+      7,
+      30,
+      104,
+      340,
+      256
+    ],
+    [
+      4,
+      17,
+      50,
+      332,
+      1478
+    ]
+  ],
+  "top_confusions": [
+    {
+      "true": 5,
+      "pred": 4,
+      "count": 332
+    },
+    {
+      "true": 4,
+      "pred": 5,
+      "count": 256
+    },
+    {
+      "true": 3,
+      "pred": 4,
+      "count": 106
+    },
+    {
+      "true": 2,
+      "pred": 3,
+      "count": 105
+    },
+    {
+      "true": 4,
+      "pred": 3,
+      "count": 104
+    },
+    {
+      "true": 3,
+      "pred": 2,
+      "count": 71
+    }
+  ],
+  "misclassified_examples": [
+    {
+      "true": 4,
+      "pred": 5,
+      "excerpt": "I'm over 50 and over 150 lbs and love this dress! . The large is perfect for me and is just my style - not too baggy but just shapely enough to where to the office with or without leggings, as the fall approaches. i boug"
+    },
+    {
+      "true": 2,
+      "pred": 4,
+      "excerpt": "Too sheer . If you are over 25, this top probably is not for you. it is absolutely see-thru. great style and beautiful light fabric, but you can see right thru it."
+    },
+    {
+      "true": 4,
+      "pred": 5,
+      "excerpt": "Classic and elegant . I purchased this online without seeing in person and was pleasantly surprised. i have purchased clothing made from netting with embroidered damask design in the past and found them to be stiff and s"
+    }
+  ]
+}

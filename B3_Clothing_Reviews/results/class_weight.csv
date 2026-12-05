@@ -1,0 +1,7 @@
+model,class_weight,val macro-F1,val accuracy
+Logistic Regression,none,0.4305,0.6458
+Logistic Regression,balanced,0.449,0.6113
+Linear SVM,none,0.4174,0.6296
+Linear SVM,balanced,0.4255,0.6196
+LightGBM,none,0.4127,0.6325
+LightGBM,balanced,0.4461,0.616
