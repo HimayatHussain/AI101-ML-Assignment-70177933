@@ -1,0 +1,131 @@
+{
+  "seed": 42,
+  "n_samples": 569,
+  "n_features": 30,
+  "n_malignant": 212,
+  "n_benign": 357,
+  "split": {
+    "train": 455,
+    "test": 114
+  },
+  "results": [
+    {
+      "model": "SVM (RBF)",
+      "accuracy": 0.973684,
+      "precision": 1.0,
+      "recall": 0.928571,
+      "f1": 0.962963,
+      "roc_auc": 0.995701,
+      "cv_auc_mean": 0.995975,
+      "cv_auc_std": 0.00431
+    },
+    {
+      "model": "Logistic Regression",
+      "accuracy": 0.964912,
+      "precision": 0.975,
+      "recall": 0.928571,
+      "f1": 0.95122,
+      "roc_auc": 0.996032,
+      "cv_auc_mean": 0.995769,
+      "cv_auc_std": 0.004666
+    },
+    {
+      "model": "MLP (32-16)",
+      "accuracy": 0.964912,
+      "precision": 1.0,
+      "recall": 0.904762,
+      "f1": 0.95,
+      "roc_auc": 0.992725,
+      "cv_auc_mean": 0.993292,
+      "cv_auc_std": 0.006252
+    },
+    {
+      "model": "Random Forest",
+      "accuracy": 0.964912,
+      "precision": 1.0,
+      "recall": 0.904762,
+      "f1": 0.95,
+      "roc_auc": 0.994709,
+      "cv_auc_mean": 0.988854,
+      "cv_auc_std": 0.006701
+    }
+  ],
+  "tuning": [
+    {
+      "model": "Logistic Regression",
+      "search space": "{'clf__C': [0.01, 0.1, 1, 10, 100]}",
+      "selected": "{'clf__C': 1}",
+      "cv roc-auc": 0.9958
+    },
+    {
+      "model": "SVM (RBF)",
+      "search space": "{'clf__C': [0.1, 1, 10, 100], 'clf__gamma': ['scale', 0.01, 0.001]}",
+      "selected": "{'clf__C': 100, 'clf__gamma': 0.001}",
+      "cv roc-auc": 0.996
+    },
+    {
+      "model": "Random Forest",
+      "search space": "{'clf__n_estimators': [200, 400], 'clf__max_depth': [None, 5, 10], 'clf__min_samples_leaf': [1, 3]}",
+      "selected": "{'clf__max_depth': 5, 'clf__min_samples_leaf': 1, 'clf__n_estimators': 200}",
+      "cv roc-auc": 0.9889
+    },
+    {
+      "model": "MLP (32-16)",
+      "search space": "fixed architecture",
+      "selected": "hidden=(32,16), alpha=1e-3, max_iter=3000",
+      "cv roc-auc": NaN
+    }
+  ],
+  "best_model": "SVM (RBF)",
+  "corr_pairs_over_0_95": 15,
+  "threshold": {
+    "selected_on": "5-fold out-of-fold training predictions",
+    "t95": 0.4743021801364563,
+    "oof_recall": 0.9588235294117647,
+    "oof_precision": 0.9760479041916168,
+    "default": {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 0.9285714285714286,
+      "f1": 0.9629629629629629,
+      "false_negatives": 3,
+      "false_positives": 0
+    },
+    "recall95": {
+      "threshold": 0.4743,
+      "precision": 1.0,
+      "recall": 0.9523809523809523,
+      "f1": 0.975609756097561,
+      "false_negatives": 2,
+      "false_positives": 0
+    }
+  },
+  "collinearity_ablation": [
+    {
+      "variant": "all features",
+      "n_features": 30,
+      "roc_auc": 0.995701,
+      "f1": 0.962963,
+      "recall": 0.928571
+    },
+    {
+      "variant": "drop |r|>0.95",
+      "n_features": 23,
+      "roc_auc": 0.99537,
+      "f1": 0.97561,
+      "recall": 0.952381
+    }
+  ],
+  "top_rf_features": {
+    "worst perimeter": 0.15741,
+    "worst area": 0.13412,
+    "worst concave points": 0.11559,
+    "mean concave points": 0.08997,
+    "worst radius": 0.08846,
+    "mean perimeter": 0.05908,
+    "mean radius": 0.05796,
+    "mean area": 0.04519,
+    "mean concavity": 0.0445,
+    "worst concavity": 0.03305
+  }
+}
