@@ -1,0 +1,7 @@
+{
+  "total": 20,
+  "count": 17,
+  "criteria": "A summary counts as hallucinating if it asserts an entity, number, event or attribution that the source article does not support. Ungrammatical phrasing alone is not counted.",
+  "clean_indices": [7, 15, 18],
+  "notes": "Most are wrong entities or numbers (e.g. ``David Matheson'' for Gordon Matheson; ``17-year-old'' where the article lists 15- and 16-year-olds), not wholly invented events."
+}

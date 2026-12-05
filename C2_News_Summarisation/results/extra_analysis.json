@@ -1,0 +1,53 @@
+{
+  "truncation": {
+    "max_src_tokens": 400,
+    "pct_articles_truncated": 30.0,
+    "mean_summary_unigram_coverage_full": 0.5082732238083927,
+    "mean_summary_unigram_coverage_first400": 0.48257637398452047,
+    "mean_coverage_lost": 0.0256968498238723,
+    "pct_truncated_with_lost_content": 53.333333333333336
+  },
+  "model1_repetition": {
+    "n_examples": 5,
+    "mean_tokens": 16.4,
+    "mean_distinct_token_ratio": 0.9180392156862744,
+    "mean_bigram_repeat_rate": 0.0125,
+    "examples": [
+      {
+        "tokens": 15,
+        "distinct_token_ratio": 0.8666666666666667,
+        "repeated_bigrams": 0,
+        "bigram_repeat_rate": 0.0,
+        "text": "the european commission has said it is to be the first time in the uk"
+      },
+      {
+        "tokens": 20,
+        "distinct_token_ratio": 0.9,
+        "repeated_bigrams": 0,
+        "bigram_repeat_rate": 0.0,
+        "text": "the european union has said it is to be a new deal with the us president of the national anthem"
+      },
+      {
+        "tokens": 17,
+        "distinct_token_ratio": 0.8235294117647058,
+        "repeated_bigrams": 1,
+        "bigram_repeat_rate": 0.0625,
+        "text": "a man has been found guilty of a man who died after a woman in the capital"
+      },
+      {
+        "tokens": 14,
+        "distinct_token_ratio": 1.0,
+        "repeated_bigrams": 0,
+        "bigram_repeat_rate": 0.0,
+        "text": "cardiff city manager neil warnock has signed a new deal with the first time"
+      },
+      {
+        "tokens": 16,
+        "distinct_token_ratio": 1.0,
+        "repeated_bigrams": 0,
+        "bigram_repeat_rate": 0.0,
+        "text": "us president recep tayyip erdogan has said he is to be more than 20 years ago"
+      }
+    ]
+  }
+}
